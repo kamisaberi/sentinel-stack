@@ -68,8 +68,12 @@ ensure_scenario_loaded() {
         exit 1
     fi
 
-    local nodes_count
-    nodes_count=$(curl -sf "http://localhost:9443/api/v1/fleet/nodes" | jq 'length' 2>/dev/null || echo "0")
+    local nodes_count=0
+    for _ in $(seq 1 12); do
+        nodes_count=$(curl -sf "http://localhost:9443/api/v1/fleet/nodes" | jq 'length' 2>/dev/null || echo "0")
+        [[ "$nodes_count" -gt 0 ]] && break
+        sleep 1
+    done
     echo -e "${GREEN}[+] Live Scenario Ready:${RESET} ${slug} | matrix-nexus healthy | registered nodes=${nodes_count}"
 
     if [[ -n "$expected_plugin" ]]; then
