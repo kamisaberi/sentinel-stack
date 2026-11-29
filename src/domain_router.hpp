@@ -2,6 +2,7 @@
 
 #include "common.hpp"
 #include "help_manuals.hpp"
+#include <sys/utsname.h>
 
 inline int dispatch_domain(const std::string &domain, const std::vector<std::string> &args)
 {
@@ -77,7 +78,9 @@ inline int dispatch_domain(const std::string &domain, const std::vector<std::str
         if (sub == "env")
         {
             std::cout << "\033[1;36m[*] Auditing Sentinel-Stack Environment:\033[0m\n";
-            std::cout << "  • Kernel Version   : " << run_shell("uname -r") << "\n";
+            struct utsname uts{};
+            std::string kernel_ver = (uname(&uts) == 0) ? uts.release : "unknown";
+            std::cout << "  • Kernel Version   : " << kernel_ver << "\n";
             std::cout << "  • Python Virtualenv: " << (fs::exists("/opt/sentinel-stack/venv") ? "\033[1;32mINSTALLED\033[0m" : "\033[1;31mMISSING\033[0m") << "\n";
             std::cout << "  • Central Cache    : " << (fs::exists("/var/cache/sentinel") ? "\033[1;32mONLINE\033[0m" : "\033[1;31mMISSING\033[0m") << "\n";
             return 0;
