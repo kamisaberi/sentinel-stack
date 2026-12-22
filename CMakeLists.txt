@@ -5,28 +5,29 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Optimization & Hardening Compiler Flags
 add_compile_options(-O3 -Wall -Wextra -pthread)
 
-# Locate Native SSFS Engine (Tier 0 Foundation)
 find_library(SENTINELFS_LIB NAMES sentinelfs PATHS /usr/local/lib REQUIRED)
+find_package(SentinelCenturyPillars QUIET PATHS /usr/local/lib/cmake/SentinelCenturyPillars)
 
-# Define Master CLI Binary Target
 add_executable(aryo
     src/aryo.cpp
 )
 
-# Target-Specific Include Directories
 target_include_directories(aryo PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     /usr/local/include
 )
 
-# Link Against Tier 0 Sovereign Filesystem Engine
 target_link_libraries(aryo PRIVATE
     ${SENTINELFS_LIB}
     pthread
 )
 
-# System Installation Target
+if(SentinelCenturyPillars_FOUND)
+    target_link_libraries(aryo PRIVATE SentinelCenturyPillars::sentinel_century_pillars)
+    target_compile_definitions(aryo PRIVATE SENTINEL_HAS_CENTURY_PILLARS=1)
+    message(STATUS "[sentinel-stack] Linked SentinelCenturyPillars SDK (100 Pillars + 15 Frontier Contracts)")
+endif()
+
 install(TARGETS aryo DESTINATION /usr/local/bin)
